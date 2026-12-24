@@ -1,0 +1,15 @@
+name = "poll_http1_ws"
+version = "0.1.0"
+defaultTargets = ["PollHttp1Ws", "emit-net"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "PollHttp1Ws"
+
+[[lean_exe]]
+name = "emit-net"
+root = "Main"

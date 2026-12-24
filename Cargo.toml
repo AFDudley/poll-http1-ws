@@ -1,0 +1,11 @@
+[package]
+name = "poll-http1-ws"
+version = "0.1.0"
+edition = "2021"
+repository = "https://github.com/AFDudley/poll-http1-ws"
+description = "Zero-dependency Linux poll(2) HTTP/1.1 and RFC 6455 WebSocket server with Lean 4 emitted parsers and POSIX C shim"
+readme = "README.md"
+keywords = ["http", "websocket", "poll", "linux", "zero-dependency"]
+categories = ["network-programming", "web-programming::http-server", "web-programming::websocket"]
+
+[dependencies]
