@@ -13,3 +13,8 @@ name = "PollHttp1Ws"
 [[lean_exe]]
 name = "emit-net"
 root = "Main"
+
+[[require]]
+name = "lean_rust_ast"
+git = "https://github.com/AFDudley/lean-rust-ast.git"
+rev = "67ccc4a84b04e82261e99a33f7e16e8a81a1bc9f"

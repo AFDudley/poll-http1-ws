@@ -1,3 +1,5 @@
+import RustAst
+
 /-!
   Closed emitter for the Linux POSIX network, monotonic clock, and CSPRNG C shim `c/posix_net.c`
   (`PollHttp1Ws.PosixNet`).
@@ -8,6 +10,8 @@
 -/
 
 namespace PollHttp1Ws.PosixNet
+
+open RustAst
 
 /-- `s` occurs in `l`, compared as UTF-8 bytes (fast for kernel reduction). -/
 abbrev Has (l s : String) : Prop :=
@@ -64,13 +68,11 @@ def emitPosixNetLines : List String :=
   [.listen, .accept, .poll, .read, .write, .close, .monotonicMs, .csprngFill].flatMap cDef
 
 /-- The complete C translation unit. -/
-def emitPosixNet : String := "\n".intercalate emitPosixNetLines ++ "\n"
-
-/-- The emitted C translation unit is always non-empty. -/
-theorem emitPosixNet_ne_empty : emitPosixNet ≠ "" := by
-  intro h
-  have hsz := congrArg String.utf8ByteSize h
-  simp [emitPosixNet, String.utf8ByteSize_append] at hsz
+def emitPosixNet : NonEmptyString :=
+  NonEmptyString.ofLiteral ("\n".intercalate emitPosixNetLines ++ "\n") (by
+    intro h
+    have := congrArg String.toList h
+    simp [String.toList_append] at this)
 
 /-- The unit includes the `getrandom` and `poll` headers, defines every `pnet_*` export,
     enforces `SOCK_NONBLOCK` / `SOCK_CLOEXEC` and `getrandom`, and has no line mentioning

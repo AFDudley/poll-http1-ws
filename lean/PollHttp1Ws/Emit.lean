@@ -1,5 +1,4 @@
-import PollHttp1Ws.Types.Values
-import PollHttp1Ws.RustAst
+import RustAst
 import PollHttp1Ws.Http1
 import PollHttp1Ws.Ws
 import PollHttp1Ws.PosixNet
@@ -10,28 +9,24 @@ import PollHttp1Ws.PosixNet
 
 namespace PollHttp1Ws.Emit
 
-open PollHttp1Ws.Types.Values
-open PollHttp1Ws.RustAst
+open RustAst
 open PollHttp1Ws.Http1
 open PollHttp1Ws.Ws
 open PollHttp1Ws.PosixNet
 
 /-- One generated output file paired with its repository-relative path. -/
 structure Target where
-  relPath : NonEmptyText
-  content : NonEmptyText
+  relPath : NonEmptyString
+  content : NonEmptyString
 
 /-- Certified list of emitted files. -/
 def targets : List Target :=
   let _ := httpModuleCert
   let _ := wsModuleCert
   let _ := posixNet_safe
-  [ ⟨NonEmptyText.ofLiteral "src/http1.rs",
-      NonEmptyText.ofLiteral (renderRustModule httpModule) (renderRustModule_ne_empty httpModule)⟩
-  , ⟨NonEmptyText.ofLiteral "src/ws.rs",
-      NonEmptyText.ofLiteral (renderRustModule wsModule) (renderRustModule_ne_empty wsModule)⟩
-  , ⟨NonEmptyText.ofLiteral "c/posix_net.c",
-      NonEmptyText.ofLiteral emitPosixNet emitPosixNet_ne_empty⟩
+  [ ⟨NonEmptyString.ofLiteral "src/http1.rs", renderRustModule httpModule⟩
+  , ⟨NonEmptyString.ofLiteral "src/ws.rs", renderRustModule wsModule⟩
+  , ⟨NonEmptyString.ofLiteral "c/posix_net.c", emitPosixNet⟩
   ]
 
 /-- Emitter CLI operation mode. -/
