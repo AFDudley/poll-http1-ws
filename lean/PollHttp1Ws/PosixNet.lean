@@ -66,6 +66,12 @@ def emitPosixNetLines : List String :=
 /-- The complete C translation unit. -/
 def emitPosixNet : String := "\n".intercalate emitPosixNetLines ++ "\n"
 
+/-- The emitted C translation unit is always non-empty. -/
+theorem emitPosixNet_ne_empty : emitPosixNet ≠ "" := by
+  intro h
+  have hsz := congrArg String.utf8ByteSize h
+  simp [emitPosixNet, String.utf8ByteSize_append] at hsz
+
 /-- The unit includes the `getrandom` and `poll` headers, defines every `pnet_*` export,
     enforces `SOCK_NONBLOCK` / `SOCK_CLOEXEC` and `getrandom`, and has no line mentioning
     a forbidden unsafe call. -/

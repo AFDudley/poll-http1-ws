@@ -209,11 +209,23 @@ pub struct Waker {
     tx: Arc<UnixStream>,
 }
 
+/// Reports unexpected wakeup errors; `WouldBlock` means a wakeup is already queued and
+/// `BrokenPipe` means the reactor has already exited and dropped its read end.
+fn report_wake_error(err: io::Error) {
+    if !matches!(err.kind(), ErrorKind::WouldBlock | ErrorKind::BrokenPipe) {
+        eprintln!("poll-http1-ws: waker write failed: {err}");
+    }
+}
+
 impl Waker {
     /// Wakes the reactor loop so it re-evaluates shutdown state and [`Handler::poll_ws_outbound`].
     pub fn wake(&self) {
-        // Ignore WouldBlock: a full wake pipe already guarantees a pending wakeup.
-        let _ = (&*self.tx).write(&[1]);
+        while let Err(err) = (&*self.tx).write(&[1]) {
+            if err.kind() != ErrorKind::Interrupted {
+                report_wake_error(err);
+                return;
+            }
+        }
     }
 }
 
@@ -670,6 +682,27 @@ fn refuse_malformed(err: HttpProtoError) -> Emit {
     }
 }
 
+fn panic_message(payload: &(dyn std::any::Any + Send)) -> &str {
+    if let Some(msg) = payload.downcast_ref::<&str>() {
+        msg
+    } else if let Some(msg) = payload.downcast_ref::<String>() {
+        msg.as_str()
+    } else {
+        "non-string panic payload"
+    }
+}
+
+fn report_ws_close_panic(conn_id: ConnId, payload: &(dyn std::any::Any + Send)) {
+    let msg = panic_message(payload);
+    eprintln!("poll-http1-ws: on_ws_close panicked for conn {}: {msg}", conn_id.0);
+}
+
+fn notify_ws_close<H: Handler>(handler: &H, conn_id: ConnId) {
+    if let Err(payload) = catch_unwind(AssertUnwindSafe(|| handler.on_ws_close(conn_id))) {
+        report_ws_close_panic(conn_id, &*payload);
+    }
+}
+
 struct Reactor<H: Handler> {
     listener: OwnedFd,
     connections: Vec<Connection>,
@@ -694,7 +727,7 @@ impl<H: Handler> Reactor<H> {
         };
         for conn in &self.connections {
             if conn.was_ws {
-                let _ = catch_unwind(AssertUnwindSafe(|| self.handler.on_ws_close(conn.id)));
+                notify_ws_close(&self.handler, conn.id);
             }
         }
         result
@@ -725,7 +758,7 @@ impl<H: Handler> Reactor<H> {
             }))
             .unwrap_or(false);
             if !keep && connection.was_ws {
-                let _ = catch_unwind(AssertUnwindSafe(|| handler.on_ws_close(connection.id)));
+                notify_ws_close(handler, connection.id);
             }
             keep
         });

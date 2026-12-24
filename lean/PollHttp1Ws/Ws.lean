@@ -13,6 +13,7 @@ import PollHttp1Ws.RustAst
 
 namespace PollHttp1Ws.Ws
 
+open PollHttp1Ws.Types.Values
 open PollHttp1Ws.RustAst
 
 private def t (s : String) (h : s ≠ "" := by decide) := NonEmptyText.ofLiteral s h

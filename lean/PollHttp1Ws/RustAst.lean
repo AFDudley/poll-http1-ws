@@ -1,3 +1,5 @@
+import PollHttp1Ws.Types.Values
+
 /-!
   Closed, typed Rust AST, pure line renderer, and module safety certificates
   (`PollHttp1Ws.RustAst`).
@@ -10,34 +12,7 @@
 
 namespace PollHttp1Ws.RustAst
 
-/-- A guaranteed non-empty UTF-8 string. -/
-structure NonEmptyText where
-  private mk ::
-  raw : String
-  valid : raw ≠ ""
-  deriving Repr, DecidableEq
-
-namespace NonEmptyText
-
-def parse (s : String) : Except String NonEmptyText :=
-  if h : s ≠ "" then .ok ⟨s, h⟩
-  else .error "empty text is not a valid NonEmptyText"
-
-def ofLiteral (s : String) (h : s ≠ "" := by decide) : NonEmptyText :=
-  ⟨s, h⟩
-
-instance : BEq NonEmptyText where
-  beq a b := a.raw == b.raw
-
-instance : LawfulBEq NonEmptyText where
-  rfl {a} := beq_self_eq_true a.raw
-  eq_of_beq {a b} h := by
-    cases a
-    cases b
-    cases eq_of_beq (α := String) h
-    rfl
-
-end NonEmptyText
+open PollHttp1Ws.Types.Values
 
 /-- Item and field visibility. -/
 inductive RustVis | pub_ | pubCrate | priv_
